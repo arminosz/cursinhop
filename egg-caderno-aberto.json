@@ -1,0 +1,41 @@
+{
+  "_comment": "Egg do Caderno Aberto para Pterodactyl",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "name": "Caderno Aberto",
+  "author": "caderno-aberto@localhost",
+  "description": "Servidor HTTP Node.js 24 e SQLite integrado. Envie e extraia o pacote do Caderno Aberto pelo painel.",
+  "features": null,
+  "docker_images": {
+    "Node.js 24": "ghcr.io/ptero-eggs/yolks:nodejs_24"
+  },
+  "file_denylist": [],
+  "startup": "node server.js",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\": \"Caderno Aberto pronto na porta\"}",
+    "logs": "{}",
+    "stop": "^C"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\nset -eu\necho 'Envie o ZIP do Caderno Aberto e extraia os arquivos na raiz do servidor.'\n",
+      "container": "debian:bookworm-slim",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Endereço HTTPS público",
+      "description": "Origem usada no navegador quando há proxy HTTPS. Use o endereço completo, sem caminhos. Para acesso HTTP direto, deixe vazio.",
+      "env_variable": "PUBLIC_ORIGIN",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:255",
+      "field_type": "text"
+    }
+  ]
+}
