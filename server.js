@@ -62,6 +62,22 @@ function getOrigin(value) {
   return url.origin;
 }
 
+function writeOrigin(req, publicOrigin) {
+  const origin = req.headers.origin;
+  const fetchSite = req.headers['sec-fetch-site'];
+  if (!origin || (fetchSite && fetchSite !== 'same-origin')) return null;
+  if (publicOrigin) return origin === publicOrigin ? origin : null;
+
+  const scheme = req.socket.encrypted ? 'https' : 'http';
+  if (origin === scheme + '://' + req.headers.host) return origin;
+
+  // Behind a TLS proxy, Node sees the upstream URL and the browser sees HTTPS.
+  // Fetch Metadata describes the browser's connection to the public URL.
+  if (fetchSite !== 'same-origin') return null;
+  const url = URL.parse(origin);
+  return url?.protocol === 'https:' && url.origin === origin ? origin : null;
+}
+
 function staticFile(req, res, path) {
   const file = path === '/' ? 'index.html' : path.slice(1);
   const fragment = /^questoes-img\/v1-\d+\.webp$/.test(file);
@@ -99,9 +115,6 @@ export function createApp({
     try {
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Referrer-Policy', 'same-origin');
-      const scheme = req.socket.encrypted ? 'https' : 'http';
-      const expectedOrigin = origin || scheme + '://' + req.headers.host;
-      const secure = expectedOrigin.startsWith('https://');
       if (!req.url?.startsWith('/') || req.url.startsWith('//')) {
         return fail(res, 400, 'Endereço inválido.');
       }
@@ -120,9 +133,11 @@ export function createApp({
       }
       if (!pathname.startsWith('/api/')) return staticFile(req, res, pathname);
 
-      if (req.method === 'POST' && req.headers.origin !== expectedOrigin) {
+      const authorizedOrigin = req.method === 'POST' ? writeOrigin(req, origin) : null;
+      if (req.method === 'POST' && !authorizedOrigin) {
         return fail(res, 403, 'Origem da solicitação não autorizada.');
       }
+      const secure = authorizedOrigin?.startsWith('https://') ?? false;
       const type = req.headers['content-type']?.split(';')[0].toLowerCase();
       if (pathname === '/api/records' && req.method === 'GET') return json(res, 200, store.listRecords());
       if (pathname === '/api/team/session' && req.method === 'GET') {
