@@ -43,7 +43,7 @@ function remaining(f){const limits=quota(f.elements.type.value),counts={};for(co
 function customExams(){return records.filter(r=>r.type==='prova')}
 function modelMap(){return {...models,...officialModels,...Object.fromEntries(customExams().map(r=>[r.id,[r.data[0],r.data[2]]]))}}
 function modelType(key){return customExams().find(r=>r.id===key)?.data[1]||officialTypes[key]||key}
-function launchModel(key){const m=modelMap()[key];if(!m||!availableModels().includes(key))return;page='Simulados';start(m[1],m[0],format[modelType(key)][0])}
+function launchModel(key,language='ingles'){const m=modelMap()[key];if(!m||!availableModels().includes(key))return;page='Simulados';start(m[1],m[0],format[modelType(key)][0],language)}
 async function reportsPanel(){
  const box=$('#reportsBody');try{const response=await fetch('/api/metrics',{cache:'no-store'});if(!response.ok)throw Error();const entries=(await response.json()).filter(x=>x.kind==='problema'),bank=allRows();
  box.innerHTML=entries.map(x=>{const r=bank.find(r=>r.id===x.group);return '<p>'+esc(r?.q[2]||x.group)+'<br>'+Object.entries(x.counts).map(([k,v])=>esc(k)+' ('+v+')').join(' · ')+(r?' <button data-edit="'+esc(r.id)+'">Abrir questão</button>':'')+'</p>'}).join('')||'Nenhuma sinalização recebida.'}catch{box.textContent='Entre com uma conta autorizada e tente novamente.'}
