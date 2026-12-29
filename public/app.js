@@ -72,6 +72,7 @@ const format={
  'ENEM · 1º dia':[330,'45 de Linguagens e 45 de Ciências Humanas. O tempo inclui a redação, que pode ser feita à parte.'],
  'ENEM · 2º dia':[300,'45 de Ciências da Natureza e 45 de Matemática.'],
  'Vestibular UTFPR':[240,'40 questões objetivas. Seleção do acervo com seis questões originais da UTFPR e exercícios autorais.'],
+ 'Vestibular UTFPR · 60 questões':[300,'60 questões objetivas da edição selecionada. Duração de 5 horas.'],
  'Vestibular tradicional':[300,'60 questões objetivas das quatro áreas.']
 };
 const models={
