@@ -1,7 +1,7 @@
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const questionId = /^(?:orig-(?:d1|d2|uel)-\d+(?:-es)?|[up]\d+|[0-3])$/;
 const text = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 16_000;
-const types = { 'ENEM · 1º dia': 90, 'ENEM · 2º dia': 90, 'Vestibular UTFPR': 40, 'Vestibular tradicional': 60 };
+const types = { 'ENEM · 1º dia': 90, 'ENEM · 2º dia': 90, 'Vestibular UTFPR': 40, 'Vestibular UTFPR · 60 questões': 60, 'Vestibular tradicional': 60 };
 const editTypes = new Set(['revision', 'postEdit', 'visibility']);
 export const isUUID = value => typeof value === 'string' && uuidPattern.test(value);
 
@@ -14,7 +14,7 @@ export function validRecord(row) {
     return false;
   }
   if (type === 'visibility') {
-    return typeof data === 'boolean' && /^visibility:(?:(?:questao|cartao|post):[a-z0-9-]{1,80}|simulado:(?:original-(?:d1(?:-es)?|d2|uel)|Vestibular UTFPR|ENEM(?: · [12]º dia)?|Vestibular tradicional|[-a-f0-9]{36}))$/.test(id);
+    return typeof data === 'boolean' && /^visibility:(?:(?:questao|cartao|post):[a-z0-9-]{1,80}|simulado:(?:original-(?:d1(?:-es)?|d2|uel)|Vestibular UTFPR(?: · 60 questões)?|ENEM(?: · [12]º dia)?|Vestibular tradicional|[-a-f0-9]{36}))$/.test(id);
   }
   if (type === 'instagram') return typeof data === 'string' && /^\w[\w.]{0,29}$/.test(data);
   if (!Array.isArray(data)) return false;
@@ -47,7 +47,7 @@ export function validRecord(row) {
   }
 
   const [, , , choices, key, , , , cards, metadata] = data;
-  return [8, 9, 10].includes(data.length) &&
+  return [8, 9, 10, 11].includes(data.length) &&
     [0, 1, 2, 5].every(index => text(data[index])) &&
     ((data[6] === '' && data[7] === '') || [6, 7].every(index => text(data[index]))) &&
     Array.isArray(choices) && [4, 5].includes(choices.length) && choices.every(text) &&
@@ -55,7 +55,15 @@ export function validRecord(row) {
     (data.length < 9 || (Array.isArray(cards) && cards.every(pair => Array.isArray(pair) &&
       pair.length === 2 && pair.every(text)))) &&
     (data.length < 10 || (Array.isArray(metadata) && metadata.length === 3 &&
-      metadata.every(value => typeof value === 'string' && value.length <= 200)));
+      metadata.every(value => typeof value === 'string' && value.length <= 200))) &&
+    (data.length < 11 || (data[10] && typeof data[10] === 'object' && !Array.isArray(data[10]) &&
+      ['ingles', 'espanhol'].every(language => {
+        const variant = data[10][language];
+        return variant && text(variant.prompt) && Array.isArray(variant.choices) &&
+          [4, 5].includes(variant.choices.length) && variant.choices.every(text) &&
+          Number.isInteger(variant.key) && variant.key >= -1 && variant.key < variant.choices.length &&
+          (variant.explanation === undefined || text(variant.explanation));
+      })));
 }
 
 const kinds = {
