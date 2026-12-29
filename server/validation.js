@@ -1,7 +1,7 @@
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const questionId = /^(?:orig-(?:d1|d2|uel)-\d+(?:-es)?|[up]\d+|[0-3])$/;
 const text = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 16_000;
-const types = { 'ENEM · 1º dia': 90, 'ENEM · 2º dia': 90, 'Vestibular UTFPR': 40, 'Vestibular tradicional': 60 };
+const types = { 'ENEM · 1º dia': 90, 'ENEM · 2º dia': 90, 'Vestibular UTFPR': 40, 'Vestibular UTFPR · 60 questões': 60, 'Vestibular tradicional': 60 };
 const editTypes = new Set(['revision', 'postEdit', 'visibility']);
 export const isUUID = value => typeof value === 'string' && uuidPattern.test(value);
 
