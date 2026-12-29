@@ -14,7 +14,7 @@ export function validRecord(row) {
     return false;
   }
   if (type === 'visibility') {
-    return typeof data === 'boolean' && /^visibility:(?:(?:questao|cartao|post):[a-z0-9-]{1,80}|simulado:(?:original-(?:d1(?:-es)?|d2|uel)|Vestibular UTFPR|ENEM(?: · [12]º dia)?|Vestibular tradicional|[-a-f0-9]{36}))$/.test(id);
+    return typeof data === 'boolean' && /^visibility:(?:(?:questao|cartao|post):[a-z0-9-]{1,80}|simulado:(?:original-(?:d1(?:-es)?|d2|uel)|Vestibular UTFPR(?: · 60 questões)?|ENEM(?: · [12]º dia)?|Vestibular tradicional|[-a-f0-9]{36}))$/.test(id);
   }
   if (type === 'instagram') return typeof data === 'string' && /^\w[\w.]{0,29}$/.test(data);
   if (!Array.isArray(data)) return false;
