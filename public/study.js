@@ -34,7 +34,7 @@ function filterBank(){
  for(const tr of $('#sheet').querySelectorAll('tr[data-row]')){const r=map.get(tr.dataset.row),values=[r.q[0],r.q[1],...sheetMeta(r)];tr.hidden=!r.q[2].toLocaleLowerCase().includes(term)||filters.some((v,i)=>v!=='Todos'&&v!==values[i])}
 }
 function areaOf(r){return r.area||({Português:L,Literatura:L,Inglês:L,Espanhol:L,Arte:L,História:H,Geografia:H,Filosofia:H,Sociologia:H,Biologia:N,Química:N,Física:N,Matemática:M})[r.q[0]]||'Outras'}
-function quota(type){return type.includes('1º')?{[L]:45,[H]:45}:type.includes('2º')?{[N]:45,[M]:45}:{Total:type.includes('UTFPR')?40:60}}
+function quota(type){return type.includes('1º')?{[L]:45,[H]:45}:type.includes('2º')?{[N]:45,[M]:45}:{Total:type.includes('UTFPR')?(type.includes('60')?60:40):60}}
 function builder(){return '<details><summary>Montar simulado</summary><form id="buildExam">'+input('Nome do simulado','title')+picker('Formato','type',Object.keys(format))+'<label>Data no calendário (opcional)<input type="date" name="examDate"></label><p id="remaining"></p><div style="max-height:340px;overflow:auto">'+rows().filter(r=>!/^\d+$/.test(r.id)||Number(r.id)<initial.length).map(r=>'<label><input style="display:inline;width:auto" type="checkbox" name="item" value="'+esc(r.id)+'" data-area="'+esc(areaOf(r))+'"> '+esc(r.q[0])+' · '+esc(r.q[2].slice(0,100))+'</label>').join('')+'</div><button>Publicar simulado</button></form></details>'}
 function remaining(f){const limits=quota(f.elements.type.value),counts={};for(const el of f.querySelectorAll(':checked')){if(el.type!=='checkbox')continue;const key=limits.Total?'Total':el.dataset.area;counts[key]=(counts[key]||0)+1}
  $('#remaining').textContent=Object.keys(limits).map(k=>k+' · '+(counts[k]||0)+' de '+limits[k]).join(' | ');
